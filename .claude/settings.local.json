@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__notion__notion-search",
+      "mcp__notion__notion-fetch",
+      "mcp__notion__notion-query-database-view",
+      "Bash(tr '\\\\\\\\n' ' ')",
+      "Bash(grep -o '# [^\\\\\\\\]*')"
+    ]
+  }
+}

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CITS5508 — Interactive Machine Learning Study</title>
+
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '\\(', right: '\\)', display: false}
+      ],
+      throwOnError: false
+    });"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-title">
+        <span class="unit-badge">CITS5508</span>
+        <h1>Machine Learning — Interactive Study</h1>
+      </div>
+      <p class="header-sub">Visualise core concepts from your lecture notes. Adjust parameters and build intuition.</p>
+    </div>
+  </header>
+
+  <nav class="tab-nav" role="tablist">
+    <button class="tab-btn active" data-target="gd" role="tab" aria-selected="true">
+      <span class="tab-icon">⬇</span> Gradient Descent
+    </button>
+    <button class="tab-btn" data-target="polyreg" role="tab">
+      <span class="tab-icon">〜</span> Polynomial Regression
+    </button>
+    <button class="tab-btn" data-target="regularization" role="tab">
+      <span class="tab-icon">⚖</span> Regularization
+    </button>
+    <button class="tab-btn" data-target="learningcurves" role="tab">
+      <span class="tab-icon">📈</span> Learning Curves
+    </button>
+    <button class="tab-btn" data-target="quiz" role="tab">
+      <span class="tab-icon">✎</span> Knowledge Check
+    </button>
+  </nav>
+
+  <main class="app-main">
+
+    <!-- ═══════════════════════════════════════════════
+         MODULE 1 — GRADIENT DESCENT
+    ════════════════════════════════════════════════ -->
+    <section id="module-gd" class="module active" aria-label="Gradient Descent Visualiser">
+      <div class="module-header">
+        <h2>Gradient Descent</h2>
+        <p>
+          Gradient Descent iteratively minimises a cost function by moving in the direction of the steepest descent.
+          Adjust the learning rate \(\eta\) to see how step size affects convergence on
+          \(J(\theta) = (\theta - 2)^2\).
+        </p>
+      </div>
+
+      <div class="module-body">
+        <div class="chart-panel">
+          <canvas id="gdChart"></canvas>
+          <div class="chart-status" id="gdStatus"></div>
+        </div>
+
+        <div class="theory-panel">
+          <div class="equation-block">
+            <h3>Core Equations</h3>
+            <div class="eq-card">
+              <span class="eq-label">MSE Cost Function</span>
+              $$J(\theta) = \frac{1}{2m}\sum_{i=1}^{m}\left(\hat{y}^{(i)} - y^{(i)}\right)^2$$
+            </div>
+            <div class="eq-card">
+              <span class="eq-label">Gradient Descent Update</span>
+              $$\theta_j \leftarrow \theta_j - \eta \frac{\partial J}{\partial \theta_j}$$
+            </div>
+            <div class="eq-card">
+              <span class="eq-label">Batch GD (vectorised)</span>
+              $$\boldsymbol{\theta} \leftarrow \boldsymbol{\theta} - \frac{\eta}{m}\mathbf{X}^T(\mathbf{X}\boldsymbol{\theta} - \mathbf{y})$$
+            </div>
+            <div class="eq-card">
+              <span class="eq-label">Normal Equation (closed-form)</span>
+              $$\hat{\boldsymbol{\theta}} = \left(\mathbf{X}^T\mathbf{X}\right)^{-1}\mathbf{X}^T\mathbf{y}$$
+            </div>
+          </div>
+
+          <div class="controls-block">
+            <div class="control-row">
+              <label for="gdLR">
+                Learning rate &nbsp;<strong id="gdLRVal" class="param-val">0.10</strong>
+                &nbsp; \(\eta\)
+              </label>
+              <input type="range" id="gdLR" min="0.01" max="1.30" step="0.01" value="0.10" />
+              <div class="lr-hint" id="gdHint"></div>
+            </div>
+
+            <div class="control-row">
+              <label for="gdSteps">
+                Max steps &nbsp;<strong id="gdStepsVal" class="param-val">30</strong>
+              </label>
+              <input type="range" id="gdSteps" min="5" max="60" step="5" value="30" />
+            </div>
+
+            <div class="control-row">
+              <label for="gdStart">
+                Start \(\theta_0\) &nbsp;<strong id="gdStartVal" class="param-val">-3.0</strong>
+              </label>
+              <input type="range" id="gdStart" min="-5" max="6" step="0.5" value="-3" />
+            </div>
+
+            <div class="btn-row">
+              <button id="gdReset" class="btn btn-outline">Reset</button>
+              <button id="gdStep" class="btn btn-primary">Step →</button>
+              <button id="gdRun" class="btn btn-accent">▶ Run All</button>
+            </div>
+
+            <div class="info-chips" id="gdInfo">
+              <span class="chip">Step: <strong id="gdCurStep">0</strong></span>
+              <span class="chip">θ: <strong id="gdCurTheta">—</strong></span>
+              <span class="chip">J(θ): <strong id="gdCurCost">—</strong></span>
+            </div>
+          </div>
+
+          <div class="insight-box" id="gdInsight">
+            <strong>Insight:</strong> For \(J(\theta) = (\theta-2)^2\), the gradient is \(2(\theta-2)\).
+            Convergence is guaranteed when \(\eta &lt; 1\). At \(\eta = 1\) the algorithm oscillates;
+            above \(\eta = 1\) it diverges.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════
+         MODULE 2 — POLYNOMIAL REGRESSION
+    ════════════════════════════════════════════════ -->
+    <section id="module-polyreg" class="module" aria-label="Polynomial Regression Visualiser">
+      <div class="module-header">
+        <h2>Polynomial Regression</h2>
+        <p>
+          By adding polynomial features \(x^2, x^3, \ldots\) to linear regression we can model non-linear data.
+          Too few terms → <em>underfitting</em>; too many → <em>overfitting</em>.
+          Adjust the degree slider to see the effect.
+        </p>
+      </div>
+
+      <div class="module-body">
+        <div class="chart-panel">
+          <canvas id="polyChart"></canvas>
+        </div>
+
+        <div class="theory-panel">
+          <div class="equation-block">
+            <h3>Core Equations</h3>
+            <div class="eq-card">
+              <span class="eq-label">Polynomial Feature Expansion</span>
+              $$\hat{y} = \theta_0 + \theta_1 x + \theta_2 x^2 + \cdots + \theta_d x^d$$
+            </div>
+            <div class="eq-card">
+              <span class="eq-label">Normal Equation (closed-form fit)</span>
+              $$\boldsymbol{\theta} = (\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{y}$$
+            </div>
+            <div class="eq-card">
+              <span class="eq-label">Training MSE</span>
+              $$\text{MSE}_\text{train} = \frac{1}{m}\sum_{i=1}^{m}\left(\hat{y}^{(i)} - y^{(i)}\right)^2$$
+            </div>
+          </div>
+
+          <div class="controls-block">
+            <div class="control-row">
+              <label for="polyDegree">
+                Polynomial degree &nbsp;<strong id="polyDegreeVal" class="param-val">1</strong>
+              </label>
+              <input type="range" id="polyDegree" min="1" max="12" step="1" value="1" />
+              <div class="fit-badge" id="polyFitBadge"></div>
+            </div>
+
+            <div class="info-chips">
+              <span class="chip">Train MSE: <strong id="polyMSE">—</strong></span>
+              <span class="chip">Degree: <strong id="polyDegreeChip">1</strong></span>
+            </div>
+
+            <div class="btn-row">
+              <button id="polyResample" class="btn btn-outline">New Data</button>
+            </div>
+          </div>
+
+          <div class="insight-box">
+            <strong>Insight:</strong> The true underlying function is \(\sin(x) + \epsilon\) (noise \(\epsilon\)).
+            A degree-1 line underfits. A degree ≈ 3–5 fits well. Higher degrees memorise the noise — overfitting.
+            The Normal Equation solves \((\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{y}\) exactly.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════
+         MODULE 3 — REGULARIZATION
+    ════════════════════════════════════════════════ -->
+    <section id="module-regularization" class="module" aria-label="Regularization Visualiser">
+      <div class="module-header">
+        <h2>Regularisation: Ridge vs Lasso vs Elastic Net</h2>
+        <p>
+          Regularisation constrains model weights to reduce overfitting.
+          Increase \(\alpha\) to strengthen the penalty and watch how each method handles the coefficients differently.
+        </p>
+      </div>
+
+      <div class="module-body">
+        <div class="chart-panel">
+          <canvas id="regChart"></canvas>
+        </div>
+
+        <div class="theory-panel">
+          <div class="equation-block">
+            <h3>Cost Functions</h3>
+            <div class="eq-card">
+              <span class="eq-label">Ridge (\(\ell_2\) penalty)</span>
+              $$J(\boldsymbol{\theta}) = \text{MSE}(\boldsymbol{\theta}) + \alpha\sum_{j=1}^{n}\theta_j^2$$
+            </div>
+            <div class="eq-card">
+              <span class="eq-label">Lasso (\(\ell_1\) penalty)</span>
+              $$J(\boldsymbol{\theta}) = \text{MSE}(\boldsymbol{\theta}) + \alpha\sum_{j=1}^{n}|\theta_j|$$
+            </div>
+            <div class="eq-card">
+              <span class="eq-label">Elastic Net</span>
+              $$J(\boldsymbol{\theta}) = \text{MSE}(\boldsymbol{\theta}) + r\alpha\!\sum|\theta_j| + \tfrac{1-r}{2}\alpha\!\sum\theta_j^2$$
+            </div>
+          </div>
+
+          <div class="controls-block">
+            <div class="control-row">
+              <label>Method</label>
+              <div class="toggle-group" id="regMethodToggle">
+                <button class="toggle-btn active" data-method="ridge">Ridge</button>
+                <button class="toggle-btn" data-method="lasso">Lasso</button>
+                <button class="toggle-btn" data-method="elastic">Elastic Net</button>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <label for="regAlpha">
+                \(\alpha\) (regularisation strength) &nbsp;
+                <strong id="regAlphaVal" class="param-val">0.00</strong>
+              </label>
+              <input type="range" id="regAlpha" min="0" max="3" step="0.05" value="0" />
+            </div>
+
+            <div class="control-row" id="regMixRow" style="display:none">
+              <label for="regMix">
+                Elastic Net mix ratio \(r\) &nbsp;
+                <strong id="regMixVal" class="param-val">0.50</strong>
+              </label>
+              <input type="range" id="regMix" min="0" max="1" step="0.05" value="0.5" />
+            </div>
+
+            <div class="insight-box" id="regInsight">
+              <strong>Ridge</strong> shrinks all coefficients toward zero but keeps them non-zero.
+              <strong>Lasso</strong> applies soft-thresholding — some coefficients become <em>exactly</em> zero,
+              performing automatic feature selection.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════
+         MODULE 4 — LEARNING CURVES
+    ════════════════════════════════════════════════ -->
+    <section id="module-learningcurves" class="module" aria-label="Learning Curves Visualiser">
+      <div class="module-header">
+        <h2>Learning Curves &amp; Bias–Variance Trade-off</h2>
+        <p>
+          Learning curves plot training and validation error as a function of training set size.
+          They diagnose whether a model is underfitting (high bias) or overfitting (high variance).
+          Change the model complexity to see the effect.
+        </p>
+      </div>
+
+      <div class="module-body">
+        <div class="chart-panel">
+          <canvas id="lcChart"></canvas>
+        </div>
+
+        <div class="theory-panel">
+          <div class="equation-block">
+            <h3>Bias–Variance Decomposition</h3>
+            <div class="eq-card">
+              <span class="eq-label">Generalisation Error</span>
+              $$\text{Error} = \text{Bias}^2 + \text{Variance} + \text{Irreducible Noise}$$
+            </div>
+            <div class="eq-card">
+              <span class="eq-label">Underfitting (High Bias)</span>
+              $$\text{Train error} \approx \text{Val error} \gg 0$$
+            </div>
+            <div class="eq-card">
+              <span class="eq-label">Overfitting (High Variance)</span>
+              $$\text{Train error} \ll \text{Val error}$$
+            </div>
+          </div>
+
+          <div class="controls-block">
+            <div class="control-row">
+              <label for="lcDegree">
+                Model complexity (degree) &nbsp;
+                <strong id="lcDegreeVal" class="param-val">1</strong>
+              </label>
+              <input type="range" id="lcDegree" min="1" max="10" step="1" value="1" />
+              <div class="fit-badge" id="lcFitBadge"></div>
+            </div>
+
+            <div class="info-chips">
+              <span class="chip">Final Train MSE: <strong id="lcTrainMSE">—</strong></span>
+              <span class="chip">Final Val MSE: <strong id="lcValMSE">—</strong></span>
+            </div>
+
+            <div class="insight-box">
+              <strong>Low degree (1–2):</strong> Both curves plateau high — classic underfitting.
+              Adding data won't help much.<br>
+              <strong>High degree (7+):</strong> Training error is near zero but validation error is large — overfitting.
+              The gap between curves signals high variance.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════
+         MODULE 5 — QUIZ
+    ════════════════════════════════════════════════ -->
+    <section id="module-quiz" class="module" aria-label="Knowledge Check Quiz">
+      <div class="module-header">
+        <h2>Knowledge Check</h2>
+        <p>Test your understanding of the core concepts from Weeks 1–4. Select an answer and get immediate, detailed feedback.</p>
+      </div>
+
+      <div class="quiz-container" id="quizContainer">
+        <!-- Injected by quiz.js -->
+      </div>
+
+      <div class="quiz-score-panel" id="quizScorePanel" style="display:none">
+        <h3 id="quizScoreTitle"></h3>
+        <p id="quizScoreMsg"></p>
+        <button class="btn btn-primary" id="quizRetry">Retry Quiz</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>Based on CITS5508 lecture notes (UWA · Sem 1 2026 · Prof. Marcell Szikszai)</p>
+  </footer>
+
+  <!-- JS modules — load order matters -->
+  <script src="js/math-utils.js"></script>
+  <script src="js/gradient-descent.js"></script>
+  <script src="js/polynomial-regression.js"></script>
+  <script src="js/regularization.js"></script>
+  <script src="js/learning-curves.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+</html>
