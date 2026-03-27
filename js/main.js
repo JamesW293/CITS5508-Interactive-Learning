@@ -12,11 +12,20 @@
 
   // Track which modules have been initialised (lazy-init on first visit)
   const initialised = {
-    gd:            false,
-    polyreg:       false,
+    gd:             false,
+    polyreg:        false,
     regularization: false,
     learningcurves: false,
-    quiz:          false,
+    classification: false,
+    featurescaling: false,
+    earlystopping:  false,
+    linalg:         false,
+    calculus:       false,
+    functions:      false,
+    ridgelasso:     false,
+    knn:            false,
+    mlconcepts:     false,
+    quiz:           false,
   };
 
   function activateTab(target) {
@@ -31,11 +40,20 @@
     // Lazy-initialise each module the first time it's visited
     if (!initialised[target]) {
       switch (target) {
-        case 'gd':             GradientDescent.init();  break;
-        case 'polyreg':        PolyRegression.init();   break;
-        case 'regularization': Regularization.init();   break;
-        case 'learningcurves': LearningCurves.init();   break;
-        case 'quiz':           Quiz.init();              break;
+        case 'gd':             GradientDescent.init();     break;
+        case 'polyreg':        PolyRegression.init();      break;
+        case 'regularization': Regularization.init();      break;
+        case 'learningcurves': LearningCurves.init();      break;
+        case 'classification': Classification.init();      break;
+        case 'featurescaling': FeatureScaling.init();      break;
+        case 'earlystopping':  EarlyStopping.init();       break;
+        case 'linalg':         LinearAlgebra.init();       break;
+        case 'calculus':       Calculus.init();            break;
+        case 'functions':      FunctionsExplorer.init();   break;
+        case 'ridgelasso':     RidgeLasso.init();          break;
+        case 'knn':            KNN.init();                 break;
+        case 'mlconcepts':     MLConcepts.init();          break;
+        case 'quiz':           Quiz.init();                break;
       }
       initialised[target] = true;
 

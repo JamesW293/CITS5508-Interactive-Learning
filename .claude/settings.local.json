@@ -5,7 +5,21 @@
       "mcp__notion__notion-fetch",
       "mcp__notion__notion-query-database-view",
       "Bash(tr '\\\\\\\\n' ' ')",
-      "Bash(grep -o '# [^\\\\\\\\]*')"
+      "Bash(grep -o '# [^\\\\\\\\]*')",
+      "Bash(node --check \"C:/Users/james/Documents/university/cits5508/interactive-study/js/linear-algebra.js\")",
+      "Bash(node --check \"C:/Users/james/Documents/university/cits5508/interactive-study/js/calculus.js\")",
+      "Bash(node --check \"C:/Users/james/Documents/university/cits5508/interactive-study/js/functions-explorer.js\")",
+      "Bash(node --check \"C:/Users/james/Documents/university/cits5508/interactive-study/js/classification.js\")",
+      "Bash(node --check \"C:/Users/james/Documents/university/cits5508/interactive-study/js/feature-scaling.js\")",
+      "Bash(node --check \"C:/Users/james/Documents/university/cits5508/interactive-study/js/early-stopping.js\")",
+      "Bash(node --check \"C:/Users/james/Documents/university/cits5508/interactive-study/js/main.js\")",
+      "Bash(node --check \"C:/Users/james/Documents/university/cits5508/interactive-study/js/quiz.js\")",
+      "Bash(python3:*)",
+      "Bash(python:*)",
+      "Bash(node --check C:/Users/james/Documents/university/cits5508/interactive-study/js/ridge-lasso.js)",
+      "Bash(node --check C:/Users/james/Documents/university/cits5508/interactive-study/js/knn.js)",
+      "Bash(node --check C:/Users/james/Documents/university/cits5508/interactive-study/js/ml-concepts.js)",
+      "Bash(node --check C:/Users/james/Documents/university/cits5508/interactive-study/js/main.js)"
     ]
   }
 }

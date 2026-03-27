@@ -81,7 +81,130 @@ const Quiz = (() => {
         correct: 'Correct! If you repeatedly evaluate on the test set to guide hyperparameter choices, you are effectively "fitting" those choices to the test set. Your reported test error becomes an optimistic (over-confident) estimate of true generalisation error. The fix is holdout validation: split off a validation set from training data, use it for all tuning decisions, and reserve the test set for a single final evaluation.',
         incorrect: 'Incorrect. Evaluating against the test set while tuning hyperparameters causes test-set leakage — the test set is no longer an unbiased proxy for unseen data. As per the lecture notes on "Testing and Validating": hold out a validation set from the training data for all model selection and hyperparameter tuning, and keep the test set sealed until final evaluation.',
       }
-    }
+    },
+
+    // ── Mid-semester sample question topics ──────────────────────────────
+
+    {
+      topic: 'Supervised vs Unsupervised',
+      text: 'Which of the following is an example of a supervised learning task?',
+      options: [
+        'Grouping customers into segments based on purchase history, with no predefined categories.',
+        'Predicting whether an email is spam or not-spam using a labelled dataset of past emails.',
+        'Reducing a 100-dimensional dataset to 2 dimensions for visualisation.',
+        'Detecting unusual server log entries without any labelled examples of attacks.',
+      ],
+      correct: 1,
+      feedback: {
+        correct: 'Correct! Spam detection uses labelled training examples (spam / not-spam), so it is supervised learning. The model learns a mapping from features → label. Regression and classification are both supervised. The other options are unsupervised: clustering (A), dimensionality reduction (C), and anomaly detection without labels (D).',
+        incorrect: 'Incorrect. Supervised learning requires labelled training data — each example has a known output y. Spam classification (B) fits this definition exactly. Clustering, PCA/dimensionality reduction, and label-free anomaly detection are all unsupervised because they discover structure from data without being given ground-truth labels.',
+      }
+    },
+    {
+      topic: 'Supervised vs Unsupervised',
+      text: 'K-Means clustering is best described as which type of machine learning?',
+      options: [
+        'Supervised learning, because we tell it how many clusters K to find.',
+        'Unsupervised learning, because it finds structure in data without labels.',
+        'Reinforcement learning, because it iteratively improves cluster assignments.',
+        'Semi-supervised learning, because it uses both labelled and unlabelled data.',
+      ],
+      correct: 1,
+      feedback: {
+        correct: 'Correct! K-Means is unsupervised — the data points have no ground-truth labels. The algorithm discovers groupings on its own by minimising within-cluster distances. Specifying K is a hyperparameter choice made by the practitioner, not a form of labelling.',
+        incorrect: 'Incorrect. K-Means is unsupervised. No labels are provided during training; the algorithm finds clusters purely from the geometry of the data. Specifying K tells the algorithm how many groups to find, but the assignment of points to clusters is learned without any ground-truth supervision.',
+      }
+    },
+    {
+      topic: 'Classification — Sigmoid vs Softmax',
+      text: 'For a binary classification problem (N = 2), which output function f should be used in h(x) = f(wᵀx)?',
+      options: [
+        'Sigmoid: σ(z) = 1 / (1 + e⁻ᶻ)',
+        'Softmax over 2 classes only',
+        'Identity function f(z) = z',
+        'ReLU: f(z) = max(0, z)',
+      ],
+      correct: 0,
+      feedback: {
+        correct: 'Correct! For binary classification, the sigmoid function maps the raw logit z = wᵀx to a probability in (0, 1). If σ(z) ≥ 0.5 we predict class 1; otherwise class 0. The decision boundary is the hyperplane wᵀx = 0 where σ = 0.5 exactly.',
+        incorrect: 'Incorrect. For N = 2 (binary classification), the sigmoid σ(z) = 1/(1+e⁻ᶻ) is the standard choice. It squashes any real-valued logit to (0, 1), which we interpret as P(class = 1). The identity and ReLU do not produce valid probabilities. Softmax with 2 classes is mathematically equivalent to sigmoid, but sigmoid is the conventional, simpler form.',
+      }
+    },
+    {
+      topic: 'Classification — Sigmoid vs Softmax',
+      text: 'For a 5-class classification problem (N = 5), which output function should be used?',
+      options: [
+        'Softmax, producing a probability distribution over all 5 classes.',
+        'Sigmoid applied independently to each of the 5 output nodes.',
+        'Identity function — raw logits are used directly.',
+        'Absolute value, to ensure all outputs are positive.',
+      ],
+      correct: 0,
+      feedback: {
+        correct: 'Correct! Softmax produces K outputs that are all positive and sum to 1.0 — a proper probability distribution. The predicted class is argmax over those probabilities. Softmax(z)_k = e^(z_k) / Σ e^(z_j). For N > 2, it is the standard multi-class output function.',
+        incorrect: 'Incorrect. For N > 2 classes, softmax is the correct choice. It takes a vector of K logits and produces a probability distribution: all outputs are positive and they sum to exactly 1.0. Applying sigmoid independently to each node (B) does not guarantee the outputs sum to 1, which would make them uninterpretable as a proper distribution.',
+      }
+    },
+    {
+      topic: 'Feature Scaling',
+      text: 'Standardisation (z-score scaling) transforms feature x to have which properties?',
+      options: [
+        'Range [0, 1] with minimum 0 and maximum 1.',
+        'All values rounded to the nearest integer.',
+        'Mean = 0 and standard deviation = 1.',
+        'Sum of all values equal to 1.',
+      ],
+      correct: 2,
+      feedback: {
+        correct: 'Correct! Standardisation applies z = (x − μ) / σ. Subtracting the mean centres the data at 0; dividing by the standard deviation scales it so that σ = 1. This is sometimes called z-score normalisation. It does not constrain the range to [0,1] — that is min-max normalisation.',
+        incorrect: 'Incorrect. Standardisation uses the formula x\' = (x − μ) / σ, which produces a feature with mean = 0 and std = 1 (option C). Min-max normalisation (A) maps to [0, 1] using x\' = (x − min)/(max − min). Neither rounding nor sum-to-1 normalisation are standard feature scaling methods in this context.',
+      }
+    },
+    {
+      topic: 'Feature Scaling',
+      text: 'You train a gradient descent model on data where Feature 1 ranges 0–1000 and Feature 2 ranges 0–1, without scaling. What is the most likely consequence?',
+      options: [
+        'The model will immediately overfit because the large feature dominates.',
+        'Gradient descent will converge slowly due to elongated, narrow loss contours requiring a tiny learning rate.',
+        'The Normal Equation will produce division-by-zero errors.',
+        'The model will ignore Feature 2 entirely because it is too small.',
+      ],
+      correct: 1,
+      feedback: {
+        correct: 'Correct! With vastly different feature scales, the loss surface is a highly elongated ellipse. The gradient in the steep direction (Feature 1) is huge while in the flat direction (Feature 2) it is tiny. A learning rate large enough to make progress on Feature 2 will overshoot on Feature 1, causing zigzagging. A small enough learning rate to avoid overshooting makes Feature 2 converge glacially slowly. Scaling makes contours circular, fixing both problems.',
+        incorrect: 'Incorrect. The core problem is the shape of the loss surface. Different feature scales create an elongated ellipse: one direction has a huge curvature, the other very small. This forces gradient descent to use a very small learning rate to avoid overshooting the steep direction, which in turn makes progress along the flat direction extremely slow. This is why feature scaling is important for all gradient-based methods.',
+      }
+    },
+    {
+      topic: 'Early Stopping',
+      text: 'In the early stopping code, partial_fit() is used instead of fit() inside the training loop. Why?',
+      options: [
+        'partial_fit() uses less RAM than fit() for large datasets.',
+        'partial_fit() continues training the model for one epoch without resetting its weights, allowing incremental epoch-by-epoch training.',
+        'fit() cannot accept preprocessed data; partial_fit() bypasses this restriction.',
+        'partial_fit() automatically saves the best model checkpoint internally.',
+      ],
+      correct: 1,
+      feedback: {
+        correct: 'Correct! fit() reinitialises (resets) the model weights from scratch every time it is called. Inside an epoch loop, calling fit() each iteration would restart training repeatedly — not train for multiple epochs. partial_fit() performs one pass over the data continuing from the current weights, which is exactly what we need to accumulate epochs and monitor validation error across them.',
+        incorrect: 'Incorrect. The key distinction is that fit() resets weights on every call, while partial_fit() continues from the current model state. In the early stopping loop, the goal is to train one epoch at a time and check validation error after each. Only partial_fit() allows this — calling fit() in a loop would just keep restarting training from scratch.',
+      }
+    },
+    {
+      topic: 'Early Stopping',
+      text: 'In the early stopping code, what is the role of the patience variable?',
+      options: [
+        'It sets the maximum number of total training epochs allowed.',
+        'It controls the learning rate decay schedule.',
+        'It defines how many consecutive epochs without validation improvement are allowed before training is stopped.',
+        'It sets the batch size used by SGD during each epoch.',
+      ],
+      correct: 2,
+      feedback: {
+        correct: 'Correct! The patience counter (curr in the code) increments each epoch the validation error does not improve. When curr reaches patience, training stops and the best saved model is restored. A larger patience value tolerates more "bad" epochs before stopping — useful when validation curves are noisy. A smaller patience stops training sooner, potentially underfitting.',
+        incorrect: 'Incorrect. Patience controls when to give up waiting for improvement. The counter curr increments each time validation error fails to beat the best recorded value. Once curr >= patience, the loop breaks and the best checkpoint is used. It is not a maximum epoch limit (that would be max_iter), nor is it related to learning rate or batch size.',
+      }
+    },
   ];
 
   let score = 0;
